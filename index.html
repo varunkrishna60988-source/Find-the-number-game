@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guess the Number | A JavaScript Mini-Game</title>
+
+  <!-- Google Fonts: Fredoka for headings, Inter for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="site-header">
+    <div class="logo-group">
+      <span class="logo-icon">🎯</span>
+      <h1 class="game-title">Guess the <span class="accent-text">Number</span></h1>
+    </div>
+
+    <div class="header-actions">
+      <div class="difficulty-selector">
+        <label for="difficulty" class="visually-hidden">Difficulty</label>
+        <select id="difficulty">
+          <option value="easy">Easy (1–50)</option>
+          <option value="medium" selected>Medium (1–100)</option>
+          <option value="hard">Hard (1–500)</option>
+        </select>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="page-wrapper">
+
+    <!-- ===================== HERO BANNER ===================== -->
+    <section class="hero-banner">
+      <div class="hero-sparkle hero-sparkle--1">✦</div>
+      <div class="hero-sparkle hero-sparkle--2">✦</div>
+      <div class="hero-sparkle hero-sparkle--3">✧</div>
+
+      <div class="hero-text">
+        <p class="hero-line">I'm thinking of a number between</p>
+        <p class="hero-range">
+          <span id="range-min">1</span> <span class="hero-and">and</span> <span id="range-max">100</span>
+        </p>
+        <p class="hero-line">Can you guess it?</p>
+      </div>
+
+      <div class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="110" height="110">
+          <circle cx="60" cy="60" r="56" fill="#f3e8ff" />
+          <circle cx="60" cy="60" r="42" fill="#c084fc" />
+          <circle cx="60" cy="60" r="28" fill="#f3e8ff" />
+          <circle cx="60" cy="60" r="14" fill="#ec4899" />
+          <line x1="14" y1="106" x2="58" y2="62" stroke="#f472b6" stroke-width="5" stroke-linecap="round" />
+          <polygon points="8,112 22,106 14,98" fill="#f472b6" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================== MAIN GAME GRID ===================== -->
+    <div class="game-grid">
+
+      <!-- LEFT: Guess panel -->
+      <section class="panel guess-panel" aria-labelledby="guess-heading">
+        <h2 id="guess-heading" class="panel-heading">
+          <span class="heading-deco" aria-hidden="true">»</span>
+          Enter your guess
+          <span class="heading-deco" aria-hidden="true">«</span>
+        </h2>
+
+        <div class="input-group">
+          <input
+            type="number"
+            id="guess-input"
+            placeholder="Enter a number between 1 and 100"
+            aria-label="Enter your guess"
+            min="1"
+            max="100"
+          />
+          <button id="submit-guess" class="btn btn-primary">Guess <span aria-hidden="true">›</span></button>
+        </div>
+
+        <p id="error-message" class="error-message" role="alert"></p>
+
+        <!-- Feedback message box: icon + title + subtitle -->
+        <div id="message-box" class="message-box" aria-live="polite">
+          <div class="message-icon" id="message-icon">💡</div>
+          <div class="message-text">
+            <p class="message-title" id="message-title">Make a guess to start the game!</p>
+            <p class="message-subtitle" id="message-subtitle">I'm waiting for your number...</p>
+          </div>
+        </div>
+
+        <!-- Attempts left + hearts + progress bar -->
+        <div class="attempts-block">
+          <div class="attempts-top-row">
+            <div>
+              <span class="attempts-label">Attempts Left</span>
+              <p class="attempts-number" id="attempts-remaining">10</p>
+            </div>
+            <div id="attempts-hearts" class="attempts-hearts" aria-live="polite"></div>
+          </div>
+          <div class="progress-bar-track">
+            <div id="progress-bar-fill" class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Previous guesses -->
+        <div class="guess-history-box">
+          <h3><span aria-hidden="true">↺</span> Previous Guesses</h3>
+          <p id="guess-history-empty" class="guess-history-empty">No guesses yet. Start guessing!</p>
+          <ul id="guess-history-list"></ul>
+        </div>
+      </section>
+
+      <!-- RIGHT: Stats sidebar -->
+      <aside class="panel stats-panel" aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="panel-heading panel-heading--left">
+          <span aria-hidden="true">📈</span> Game Stats
+        </h2>
+
+        <dl class="stats-list">
+          <div class="stat-row">
+            <dt>Current Attempt</dt>
+            <dd id="current-attempt-count">0</dd>
+          </div>
+          <div class="stat-row">
+            <dt>Best Score</dt>
+            <dd id="best-score">--</dd>
+          </div>
+          <div class="stat-row">
+            <dt>Games Played</dt>
+            <dd id="games-played">0</dd>
+          </div>
+          <div class="stat-row">
+            <dt>Games Won</dt>
+            <dd id="games-won" class="stat-good">0</dd>
+          </div>
+          <div class="stat-row">
+            <dt>Win Rate</dt>
+            <dd id="win-rate" class="stat-accent">0%</dd>
+          </div>
+        </dl>
+
+        <button id="play-again" class="btn btn-gradient">
+          <span aria-hidden="true">🔄</span> Play Again
+        </button>
+      </aside>
+    </div>
+
+    <!-- ===================== TIPS BANNER ===================== -->
+    <section class="tips-banner">
+      <div class="tips-icon" aria-hidden="true">🏆</div>
+      <div>
+        <p class="tips-title">Tips</p>
+        <p class="tips-text" id="tips-text">Try the middle numbers first. Keep going, you can do it! 💪</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <p>Built with 💜 by <strong>[Your Name Here]</strong> &mdash; JavaScript Practice Project</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
